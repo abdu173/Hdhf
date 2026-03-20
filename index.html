@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Секретная кнопка</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b0c1a 0%, #12152a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Impact', 'Arial Black', 'Roboto', system-ui, -apple-system, sans-serif;
+            padding: 1.5rem;
+            margin: 0;
+        }
+
+        .container {
+            background: rgba(10, 12, 25, 0.75);
+            backdrop-filter: blur(2px);
+            border-radius: 4rem;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 60, 80, 0.3);
+            transition: all 0.2s ease;
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .action-btn {
+            background: #e11d2b;
+            border: none;
+            padding: 1.2rem 2.8rem;
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: inherit;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 12px 0 #6d0f18, 0 4px 18px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 360px;
+            margin: 0 auto;
+            display: inline-block;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            background: #f03242;
+            box-shadow: 0 14px 0 #6d0f18, 0 8px 22px rgba(0, 0, 0, 0.5);
+        }
+
+        .action-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 6px 0 #6d0f18;
+            transition: 0.05s linear;
+        }
+
+        .message-area {
+            margin-top: 3rem;
+            min-height: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 0.5rem;
+        }
+
+        .big-insult {
+            font-size: 4rem;
+            font-weight: 900;
+            font-family: 'Impact', 'Arial Black', 'Roboto', system-ui;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            background: linear-gradient(135deg, #ff3a4d, #b91c2c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-block;
+            line-height: 1.2;
+            transition: all 0.2s;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        @supports not (background-clip: text) {
+            .big-insult {
+                color: #ff2a3f;
+                text-shadow: 4px 4px 0 #3a0000;
+                background: none;
+            }
+        }
+
+        .bounce-boom {
+            animation: insultPop 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+
+        @keyframes insultPop {
+            0% {
+                transform: scale(0.9);
+                letter-spacing: 2px;
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.2);
+                letter-spacing: 10px;
+            }
+            100% {
+                transform: scale(1);
+                letter-spacing: 6px;
+                opacity: 1;
+            }
+        }
+
+        .btn-wrapper {
+            text-align: center;
+        }
+
+        .hint {
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #aaafcf;
+            letter-spacing: 1px;
+            font-weight: 400;
+            border-top: 1px dashed rgba(255, 80, 100, 0.4);
+            padding-top: 1.2rem;
+            display: inline-block;
+            width: auto;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 550px) {
+            .container {
+                padding: 1.8rem 1rem;
+            }
+            .action-btn {
+                font-size: 1.5rem;
+                padding: 0.9rem 1.5rem;
+                letter-spacing: 2px;
+            }
+            .big-insult {
+                font-size: 2.6rem;
+                letter-spacing: 3px;
+            }
+            .message-area {
+                min-height: 130px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .big-insult {
+                font-size: 2.2rem;
+                letter-spacing: 2px;
+            }
+        }
+
+        button {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="btn-wrapper">
+        <button class="action-btn" id="theButton">👉 НАЖМИ 👈</button>
+    </div>
+    
+    <div class="message-area" id="messageArea"></div>
+    
+    <div class="hint">
+        ⚡ нажми, чтобы активировать послание ⚡
+    </div>
+</div>
+
+<script>
+    (function() {
+        const button = document.getElementById('theButton');
+        const messageContainer = document.getElementById('messageArea');
+        
+        function showBigText() {
+            let existingMsg = document.querySelector('.big-insult');
+            
+            if (!existingMsg) {
+                const insultDiv = document.createElement('div');
+                insultDiv.className = 'big-insult';
+                insultDiv.textContent = 'ИДИ НАХУЙ ЛОХ';
+                messageContainer.appendChild(insultDiv);
+                existingMsg = insultDiv;
+            } else {
+                existingMsg.textContent = 'ИДИ НАХУЙ ЛОХ';
+            }
+            
+            existingMsg.classList.remove('bounce-boom');
+            void existingMsg.offsetWidth;
+            existingMsg.classList.add('bounce-boom');
+            
+            setTimeout(() => {
+                if (existingMsg) {
+                    existingMsg.classList.remove('bounce-boom');
+                }
+            }, 380);
+        }
+        
+        button.addEventListener('click', function(e) {
+            showBigText();
+            if (window.navigator && window.navigator.vibrate) {
+                window.navigator.vibrate(50);
+            }
+            button.style.transform = 'scale(0.98)';
+            setTimeout(() => {
+                button.style.transform = '';
+            }, 120);
+        });
+    })();
+</script>
+</body>
+</html>
